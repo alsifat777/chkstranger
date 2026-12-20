@@ -1,66 +1,85 @@
 <!doctype html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Chkstranger</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1b2340;--paper:#f3f6fb;--you:#3b3fd8;--them:#fff;--line:#d9e0ee;--accent:#ffc83d;--muted:#5c6785;--warn-bg:#fde8e6;--warn-ink:#8c1d18;--warn-line:#f4b8b3}
-@media (prefers-color-scheme:dark){:root{--ink:#e8ecf8;--paper:#12172b;--them:#1f2745;--line:#2c3558;--muted:#98a3c7;--you:#5a5ef0;--warn-bg:#3a1b1b;--warn-ink:#ffb4ab;--warn-line:#6b2b2b}}
+:root{--bg:#0e1224;--card:#171c36;--line:#262d52;--text:#eef0ff;--muted:#9aa3cf;--me:#6c5ce7;--them:#1f2547;--accent:#ffb703;--sky:#4cc9f0;--warn-bg:#3a1b1b;--warn-ink:#ffb4ab;--warn-line:#6b2b2b}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
-body{font-family:"Hind Siliguri",system-ui,sans-serif;background:var(--paper);color:var(--ink);display:flex;flex-direction:column}
-header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line);font-size:19px}
-#online{font-size:14px;color:var(--muted)}
-#gate{margin:auto;max-width:420px;padding:24px;display:grid;gap:16px}
-#gate h1{font-size:32px;line-height:1.25;margin:0}
-#gate p{margin:0;color:var(--muted);line-height:1.65}
-.chk{display:flex;gap:10px;align-items:center}
-button{font:inherit;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:10px;padding:10px 16px}
+body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);background-image:radial-gradient(#2a3160 1px,transparent 1px);background-size:22px 22px;color:var(--text);display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
 button:disabled{opacity:.45;cursor:not-allowed}
-.primary{background:var(--accent);color:#1b2340;border-color:var(--accent);font-weight:600}
-button:focus-visible,input:focus-visible{outline:3px solid var(--you);outline-offset:2px}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+#gate{margin:auto;width:calc(100% - 32px);max-width:420px;padding:28px 24px;display:grid;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:24px}
+#gate h1{font-size:34px;line-height:1.15;margin:0}
+#gate p{margin:0;color:var(--muted);line-height:1.6}
+.chk{display:flex;gap:10px;align-items:center}
+.start{background:var(--accent);color:#1a1200;border:0;border-radius:999px;padding:14px 20px;font-weight:700;font-size:17px}
+
 #chat{flex:1;min-height:0;display:flex;flex-direction:column;max-width:720px;width:100%;margin:0 auto}
-#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px}
-.you,.them{max-width:78%;padding:9px 13px;border-radius:16px;line-height:1.5;overflow-wrap:anywhere}
-.you{align-self:flex-end;background:var(--you);color:#fff;border-bottom-right-radius:4px}
-.them{align-self:flex-start;background:var(--them);border:1px solid var(--line);border-bottom-left-radius:4px}
-.note{align-self:center;color:var(--muted);font-size:14px;text-align:center}
-.warn{align-self:center;background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);padding:8px 12px;border-radius:10px;font-size:14px;text-align:center;line-height:1.5}
-#typing{height:20px;padding:0 16px;font-size:13px;color:var(--muted)}
-form{display:flex;gap:8px;padding:8px 16px}
-form input{flex:1;min-width:0;font:inherit;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--them);color:var(--ink)}
-.bar{display:flex;gap:8px;padding:0 16px 14px}
-.bar #next{flex:1}
+.top{display:flex;align-items:center;gap:12px;margin:12px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:20px}
+.avatars{display:flex}
+.avatars i{display:block;width:40px;height:40px;border-radius:50%}
+.a1{background:var(--accent)}
+.a2{background:var(--sky);margin-left:-14px}
+.info{flex:1;display:flex;flex-direction:column;min-width:0}
+.info span{font-size:14px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.dot{width:9px;height:9px;border-radius:50%;background:#3ddc97;display:inline-block}
+.menuwrap{position:relative}
+#menu{background:transparent;border:0;color:var(--muted);font-size:26px;padding:2px 10px}
+#menuList{position:absolute;right:0;top:100%;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px;min-width:130px;z-index:5}
+#menuList button{width:100%;text-align:left;background:transparent;border:0;color:var(--text);padding:10px 12px;border-radius:8px}
+
+#log{flex:1;overflow-y:auto;padding:8px 16px;display:flex;flex-direction:column;gap:8px}
+.you,.them{max-width:78%;padding:9px 14px;border-radius:18px;line-height:1.45;overflow-wrap:anywhere}
+.you{align-self:flex-end;background:var(--me);color:#fff;border-bottom-right-radius:5px}
+.them{align-self:flex-start;background:var(--them);border:1px solid var(--line);border-bottom-left-radius:5px}
+.note{align-self:center;color:var(--muted);font-size:14px;text-align:center;padding:6px 0}
+.warn{align-self:center;background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);padding:8px 12px;border-radius:12px;font-size:14px;text-align:center;line-height:1.5}
+#typing{height:20px;padding:0 20px;font-size:13px;color:var(--muted)}
+
+.composer{display:flex;align-items:center;gap:8px;margin:8px 12px 14px;padding:8px;background:var(--card);border:1px solid var(--line);border-radius:999px}
+.pill{background:#e9e6ff;color:#1a1640;border:0;border-radius:999px;padding:14px 20px;font-weight:700}
+.composer input{flex:1;min-width:0;background:#0f1330;border:0;color:var(--text);border-radius:999px;padding:14px 16px;font-size:16px}
+.send{width:52px;height:52px;border-radius:50%;border:0;background:var(--accent);color:#1a1200;display:grid;place-items:center;padding:0}
 </style>
 </head>
 <body>
-<header><b>Chkstranger</b><span id="online"></span></header>
 
 <main id="gate">
-  <h1>অচেনা কারও সাথে কথা বলুন</h1>
-  <p>এক ক্লিকেই একজন অচেনা মানুষের সাথে যুক্ত হবেন। নাম বা লগইন লাগবে না। মেসেজ কোথাও জমা থাকে না।</p>
-  <p>ফোন নম্বর, সোশ্যাল মিডিয়া লিংক বা গালাগালি করা নিষেধ। তিনবার সতর্ক করার পর ২৪ ঘণ্টার জন্য ব্যান করা হবে। কেউ বিরক্ত করলে "রিপোর্ট" চাপুন।</p>
-  <label class="chk"><input type="checkbox" id="age"> আমার বয়স ১৮ বা তার বেশি</label>
-  <button class="primary" id="go" disabled>কথা শুরু করুন</button>
-  <p style="text-align:center;font-size:14px">ডেভেলপার: Abdullah Al Sifat</p>
+  <h1>Chkstranger</h1>
+  <p>Meet a random stranger in one tap. No sign-up, no names. Messages are never saved.</p>
+  <p>No phone numbers, social media links or abusive language. You get 3 warnings, then a 24-hour ban. Use "Report" if someone bothers you.</p>
+  <label class="chk"><input type="checkbox" id="age"> I am 18 or older</label>
+  <button class="start" id="go" disabled>Start chatting</button>
+  <p style="text-align:center;font-size:14px">Developer: Sifat</p>
 </main>
 
 <section id="chat" hidden>
+  <div class="top">
+    <div class="avatars"><i class="a1"></i><i class="a2"></i></div>
+    <div class="info">
+      <b id="title">Chatting with a stranger</b>
+      <span><i class="dot"></i><b id="count">0</b> online</span>
+    </div>
+    <div class="menuwrap">
+      <button id="menu" aria-label="Menu">&#8942;</button>
+      <div id="menuList" hidden><button id="report" disabled>Report</button></div>
+    </div>
+  </div>
   <div id="log" aria-live="polite"></div>
   <div id="typing"></div>
-  <form id="form">
-    <input id="msg" maxlength="500" autocomplete="off" placeholder="মেসেজ লিখুন…" disabled>
-    <button class="primary" id="send" disabled>পাঠান</button>
+  <form id="form" class="composer">
+    <button type="button" class="pill" id="next">Next</button>
+    <input id="msg" maxlength="500" autocomplete="off" placeholder="Type a message" disabled>
+    <button class="send" id="send" aria-label="Send" disabled>
+      <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>
+    </button>
   </form>
-  <div class="bar">
-    <button id="next">পরের জন</button>
-    <button id="report" disabled>রিপোর্ট</button>
-  </div>
 </section>
 
 <script src="/socket.io/socket.io.js"></script>
@@ -90,25 +109,30 @@ function setChatting(on) {
   $('msg').disabled = !on;
   $('send').disabled = !on;
   $('report').disabled = !on;
+  $('title').textContent = on ? 'Chatting with a stranger' : 'Not connected';
   if (on) $('msg').focus();
 }
 function start() {
   if (isBanned) return;
   $('log').textContent = '';
   $('typing').textContent = '';
-  addLine('কাউকে খোঁজা হচ্ছে…', 'note');
   setChatting(false);
+  $('title').textContent = 'Looking for a stranger…';
+  addLine('Looking for someone to chat with…', 'note');
   socket.emit('find');
 }
 
 $('age').onchange = () => { $('go').disabled = !$('age').checked; };
 $('go').onclick = () => { $('gate').hidden = true; $('chat').hidden = false; start(); };
 $('next').onclick = start;
+$('menu').onclick = (e) => { e.stopPropagation(); $('menuList').hidden = !$('menuList').hidden; };
+document.addEventListener('click', (e) => { if (!e.target.closest('.menuwrap')) $('menuList').hidden = true; });
 $('report').onclick = () => {
-  if (!confirm('এই ব্যক্তিকে রিপোর্ট করে চ্যাট শেষ করবেন?')) return;
+  $('menuList').hidden = true;
+  if (!confirm('Report this person and end the chat?')) return;
   socket.emit('report');
   setChatting(false);
-  addLine('রিপোর্ট পাঠানো হয়েছে। "পরের জন" চেপে নতুন কারও সাথে কথা বলুন।', 'note');
+  addLine('Report sent. Tap "Next" to chat with someone new.', 'note');
 };
 $('form').onsubmit = (e) => {
   e.preventDefault();
@@ -131,19 +155,19 @@ $('msg').oninput = () => {
 
 socket.on('matched', () => {
   $('log').textContent = '';
-  addLine('একজন অচেনা মানুষের সাথে যুক্ত হয়েছেন। হ্যালো বলুন!', 'note');
+  addLine('You are now chatting with a stranger. Say hi!', 'note');
   setChatting(true);
 });
 socket.on('message', (text) => { $('typing').textContent = ''; addLine(text, 'them'); });
 socket.on('typing', () => {
-  $('typing').textContent = 'লিখছে…';
+  $('typing').textContent = 'typing…';
   clearTimeout(typingTimer);
   typingTimer = setTimeout(() => { $('typing').textContent = ''; }, 2000);
 });
 socket.on('partner-left', () => {
   setChatting(false);
   $('typing').textContent = '';
-  addLine('অচেনা মানুষটি চলে গেছেন। "পরের জন" চাপুন।', 'note');
+  addLine('The stranger has left. Tap "Next" to find someone new.', 'note');
 });
 socket.on('banned', (msg) => {
   isBanned = true;
@@ -153,11 +177,11 @@ socket.on('banned', (msg) => {
   $('chat').hidden = false;
   addLine(msg, 'warn');
 });
-socket.on('online', (n) => { $('online').textContent = 'অনলাইনে: ' + n.toLocaleString('bn-BD') + ' জন'; });
+socket.on('online', (n) => { $('count').textContent = n.toLocaleString('en-US'); });
 socket.on('disconnect', () => {
   if (isBanned) return;
   setChatting(false);
-  addLine('সংযোগ বিচ্ছিন্ন হয়েছে। পেজ রিলোড করুন।', 'note');
+  addLine('Connection lost. Please reload the page.', 'note');
 });
 </script>
 </body>

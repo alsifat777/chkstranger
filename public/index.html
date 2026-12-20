@@ -8,8 +8,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--ink:#1b2340;--paper:#f3f6fb;--you:#3b3fd8;--them:#fff;--line:#d9e0ee;--accent:#ffc83d;--muted:#5c6785}
-@media (prefers-color-scheme:dark){:root{--ink:#e8ecf8;--paper:#12172b;--them:#1f2745;--line:#2c3558;--muted:#98a3c7;--you:#5a5ef0}}
+:root{--ink:#1b2340;--paper:#f3f6fb;--you:#3b3fd8;--them:#fff;--line:#d9e0ee;--accent:#ffc83d;--muted:#5c6785;--warn-bg:#fde8e6;--warn-ink:#8c1d18;--warn-line:#f4b8b3}
+@media (prefers-color-scheme:dark){:root{--ink:#e8ecf8;--paper:#12172b;--them:#1f2745;--line:#2c3558;--muted:#98a3c7;--you:#5a5ef0;--warn-bg:#3a1b1b;--warn-ink:#ffb4ab;--warn-line:#6b2b2b}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;margin:0}
@@ -30,6 +30,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--you);outline-of
 .you{align-self:flex-end;background:var(--you);color:#fff;border-bottom-right-radius:4px}
 .them{align-self:flex-start;background:var(--them);border:1px solid var(--line);border-bottom-left-radius:4px}
 .note{align-self:center;color:var(--muted);font-size:14px;text-align:center}
+.warn{align-self:center;background:var(--warn-bg);color:var(--warn-ink);border:1px solid var(--warn-line);padding:8px 12px;border-radius:10px;font-size:14px;text-align:center;line-height:1.5}
 #typing{height:20px;padding:0 16px;font-size:13px;color:var(--muted)}
 form{display:flex;gap:8px;padding:8px 16px}
 form input{flex:1;min-width:0;font:inherit;padding:11px 14px;border-radius:10px;border:1px solid var(--line);background:var(--them);color:var(--ink)}
@@ -43,9 +44,10 @@ form input{flex:1;min-width:0;font:inherit;padding:11px 14px;border-radius:10px;
 <main id="gate">
   <h1>অচেনা কারও সাথে কথা বলুন</h1>
   <p>এক ক্লিকেই একজন অচেনা মানুষের সাথে যুক্ত হবেন। নাম বা লগইন লাগবে না। মেসেজ কোথাও জমা থাকে না।</p>
-  <p>ফোন নম্বর, ঠিকানা বা টাকাপয়সার তথ্য কাউকে দেবেন না। কেউ বিরক্ত করলে "রিপোর্ট" চাপুন।</p>
+  <p>ফোন নম্বর, সোশ্যাল মিডিয়া লিংক বা গালাগালি করা নিষেধ। তিনবার সতর্ক করার পর ২৪ ঘণ্টার জন্য ব্যান করা হবে। কেউ বিরক্ত করলে "রিপোর্ট" চাপুন।</p>
   <label class="chk"><input type="checkbox" id="age"> আমার বয়স ১৮ বা তার বেশি</label>
   <button class="primary" id="go" disabled>কথা শুরু করুন</button>
+  <p style="text-align:center;font-size:14px">ডেভেলপার: Abdullah Al Sifat</p>
 </main>
 
 <section id="chat" hidden>
@@ -63,9 +65,19 @@ form input{flex:1;min-width:0;font:inherit;padding:11px 14px;border-radius:10px;
 
 <script src="/socket.io/socket.io.js"></script>
 <script>
-const socket = io();
+const deviceId = (() => {
+  try {
+    let id = localStorage.getItem('did');
+    if (!id) {
+      id = (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : String(Math.random()).slice(2) + Date.now();
+      localStorage.setItem('did', id);
+    }
+    return id;
+  } catch (e) { return 'x' + Math.random().toString(36).slice(2); }
+})();
+const socket = io({ auth: { deviceId } });
 const $ = (id) => document.getElementById(id);
-let typingTimer, lastTyping = 0;
+let typingTimer, lastTyping = 0, isBanned = false;
 
 function addLine(text, cls) {
   const d = document.createElement('div');
@@ -81,6 +93,7 @@ function setChatting(on) {
   if (on) $('msg').focus();
 }
 function start() {
+  if (isBanned) return;
   $('log').textContent = '';
   $('typing').textContent = '';
   addLine('কাউকে খোঁজা হচ্ছে…', 'note');
@@ -101,9 +114,15 @@ $('form').onsubmit = (e) => {
   e.preventDefault();
   const text = $('msg').value.trim();
   if (!text) return;
-  socket.emit('message', text);
-  addLine(text, 'you');
-  $('msg').value = '';
+  socket.emit('message', text, (res) => {
+    if (res && res.ok) {
+      addLine(text, 'you');
+      $('msg').value = '';
+    } else if (res && res.warning) {
+      addLine(res.warning, 'warn');
+      $('msg').value = '';
+    }
+  });
 };
 $('msg').oninput = () => {
   const now = Date.now();
@@ -126,8 +145,17 @@ socket.on('partner-left', () => {
   $('typing').textContent = '';
   addLine('অচেনা মানুষটি চলে গেছেন। "পরের জন" চাপুন।', 'note');
 });
+socket.on('banned', (msg) => {
+  isBanned = true;
+  setChatting(false);
+  $('next').disabled = true;
+  $('gate').hidden = true;
+  $('chat').hidden = false;
+  addLine(msg, 'warn');
+});
 socket.on('online', (n) => { $('online').textContent = 'অনলাইনে: ' + n.toLocaleString('bn-BD') + ' জন'; });
 socket.on('disconnect', () => {
+  if (isBanned) return;
   setChatting(false);
   addLine('সংযোগ বিচ্ছিন্ন হয়েছে। পেজ রিলোড করুন।', 'note');
 });

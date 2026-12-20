@@ -17,7 +17,6 @@ const MAX_STRIKES = 3;
 const BAN_MS = 24 * 60 * 60 * 1000; // 24 hours
 const strikes = new Map();  // deviceId -> warning count
 const bans = new Map();     // deviceId -> ban end time
-const bn = (n) => Number(n).toLocaleString('bn-BD');
 
 const BN_DIGITS = '০১২৩৪৫৬৭৮৯';
 function normalize(text) {
@@ -39,9 +38,9 @@ function checkMessage(text) {
   return null;
 }
 const WARN = {
-  phone: 'ফোন নম্বর শেয়ার করা নিষেধ।',
-  link: 'সোশ্যাল মিডিয়া বা লিংক শেয়ার করা নিষেধ।',
-  badword: 'গালাগালি বা খারাপ ভাষা ব্যবহার করা নিষেধ।',
+  phone: 'Sharing phone numbers is not allowed.',
+  link: 'Sharing social media accounts or links is not allowed.',
+  badword: 'Abusive or bad language is not allowed.',
 };
 // -------------------------------------------------------------------
 
@@ -87,7 +86,7 @@ io.on('connection', (socket) => {
   const until = bans.get(deviceId);
   if (until && until > Date.now()) {
     const hours = Math.ceil((until - Date.now()) / 3600000);
-    socket.emit('banned', 'আপনি ব্যান আছেন। প্রায় ' + bn(hours) + ' ঘণ্টা পর আবার চেষ্টা করুন।');
+    socket.emit('banned', 'You are banned. Please try again in about ' + hours + (hours === 1 ? ' hour.' : ' hours.'));
     socket.on('disconnect', () => io.emit('online', io.engine.clientsCount));
     setTimeout(() => socket.disconnect(true), 500);
     return;
@@ -123,7 +122,7 @@ io.on('connection', (socket) => {
         strikes.delete(deviceId);
         bans.set(deviceId, Date.now() + BAN_MS);
         leaveChat(socket);
-        socket.emit('banned', 'বারবার নিয়ম ভাঙার জন্য আপনাকে ২৪ ঘণ্টার জন্য ব্যান করা হয়েছে।');
+        socket.emit('banned', 'You have been banned for 24 hours for repeatedly breaking the rules.');
         reply({ ok: false });
         setTimeout(() => socket.disconnect(true), 500);
         return;
@@ -131,7 +130,7 @@ io.on('connection', (socket) => {
       strikes.set(deviceId, count);
       return reply({
         ok: false,
-        warning: WARN[reason] + ' সতর্কতা ' + bn(count) + '/' + bn(MAX_STRIKES) + '। আবার করলে ২৪ ঘণ্টার জন্য ব্যান করা হবে।',
+        warning: WARN[reason] + ' Warning ' + count + '/' + MAX_STRIKES + '. If you do it again you will be banned for 24 hours.',
       });
     }
 
